@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use wgpu::{
-    Buffer, InstanceDescriptor, RenderPassColorAttachment, RenderPassDescriptor, RenderPipeline,
-    VertexAttribute, VertexBufferLayout,
+    Buffer, DepthBiasState, DepthStencilState, InstanceDescriptor, RenderPassColorAttachment,
+    RenderPassDescriptor, RenderPipeline, StencilState, VertexAttribute, VertexBufferLayout,
     util::{BufferInitDescriptor, DeviceExt},
-    wgt::{CommandEncoderDescriptor, TextureViewDescriptor},
+    wgt::{CommandEncoderDescriptor, SamplerDescriptor, TextureViewDescriptor},
 };
 use winit::{event_loop::ActiveEventLoop, window::Window};
 
@@ -22,6 +22,10 @@ pub struct State {
     uniform_bind_group: wgpu::BindGroup,
     start_time: std::time::Instant,
     window: Arc<Window>,
+
+    texture: wgpu::Texture,
+    texture_view: wgpu::TextureView,
+    texture_sampler: wgpu::Sampler,
 }
 
 impl State {
@@ -174,6 +178,39 @@ impl State {
             }],
         });
 
+        // depth buffer texture
+        let sz = wgpu::Extent3d {
+            width: config.width.max(1),
+            height: config.height.max(1),
+            depth_or_array_layers: 1,
+        };
+
+        let texture_desc = wgpu::TextureDescriptor {
+            label: Some("texture"),
+            size: sz,
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Depth32Float,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        };
+        let texture = device.create_texture(&texture_desc);
+        let texture_view = texture.create_view(&TextureViewDescriptor::default());
+        let texture_sampler = device.create_sampler(&SamplerDescriptor {
+            label: Some("texture sampler"),
+            address_mode_u: wgpu::AddressMode::ClampToEdge,
+            address_mode_v: wgpu::AddressMode::ClampToEdge,
+            address_mode_w: wgpu::AddressMode::ClampToEdge,
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
+            mipmap_filter: wgpu::MipmapFilterMode::Nearest,
+            lod_min_clamp: 0.0,
+            lod_max_clamp: 100.0,
+            compare: Some(wgpu::CompareFunction::LessEqual),
+            ..Default::default()
+        });
+
         let render_pipeline_layout =
             device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
                 label: Some("render pipeline layout"),
@@ -184,6 +221,13 @@ impl State {
         let render_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("pipeline"),
             layout: Some(&render_pipeline_layout),
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: wgpu::TextureFormat::Depth32Float,
+                depth_write_enabled: Some(true),
+                depth_compare: Some(wgpu::CompareFunction::Less),
+                stencil: StencilState::default(),
+                bias: DepthBiasState::default(),
+            }),
             vertex: wgpu::VertexState {
                 module: &shader,
                 entry_point: Some("vs_main"),
@@ -212,7 +256,7 @@ impl State {
                 compilation_options: Default::default(),
             }),
             primitive: wgpu::PrimitiveState::default(), // triangles
-            depth_stencil: None,
+            // depth_stencil: None,
             multisample: wgpu::MultisampleState::default(),
             multiview_mask: None,
             cache: None,
@@ -229,6 +273,10 @@ impl State {
             uniform_bind_group,
             start_time: std::time::Instant::now(),
             window,
+
+            texture,
+            texture_view,
+            texture_sampler,
         })
     }
     pub fn redraw(&self) {
@@ -262,6 +310,14 @@ impl State {
             });
             let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
                 color_attachments: &[attatchment],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &self.texture_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0),
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
                 ..Default::default()
             });
 
