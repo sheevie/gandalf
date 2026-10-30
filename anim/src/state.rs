@@ -54,7 +54,66 @@ impl State {
             write_mask: wgpu::ColorWrites::ALL,
         })];
 
+        enum Color {
+            R,
+            G,
+            B,
+        }
+        fn with_color(vec: [f32; 3], color: Color) -> [f32; 6] {
+            let r = match color {
+                Color::R => [1.0, 0.0, 0.0],
+                Color::B => [0.0, 1.0, 0.0],
+                Color::G => [0.0, 0.0, 1.0],
+            };
+            [vec[0], vec[1], vec[2], r[0], r[1], r[2]]
+        }
+
         let r = 0.5;
+
+        let face_vertices = [
+            // xy
+            with_color([r, r, r], Color::R),
+            with_color([r, -r, r], Color::R),
+            with_color([-r, -r, r], Color::R),
+            with_color([-r, -r, r], Color::R),
+            with_color([-r, r, r], Color::R),
+            with_color([r, r, r], Color::R),
+            // -xy
+            with_color([r, r, -r], Color::R),
+            with_color([r, -r, -r], Color::R),
+            with_color([-r, -r, -r], Color::R),
+            with_color([-r, -r, -r], Color::R),
+            with_color([-r, r, -r], Color::R),
+            with_color([r, r, -r], Color::R),
+            // xz
+            with_color([r, r, r], Color::B),
+            with_color([r, r, -r], Color::B),
+            with_color([-r, r, -r], Color::B),
+            with_color([-r, r, -r], Color::B),
+            with_color([-r, r, r], Color::B),
+            with_color([r, r, r], Color::B),
+            // -xz
+            with_color([r, -r, r], Color::B),
+            with_color([r, -r, -r], Color::B),
+            with_color([-r, -r, -r], Color::B),
+            with_color([-r, -r, -r], Color::B),
+            with_color([-r, -r, r], Color::B),
+            with_color([r, -r, r], Color::B),
+            // yz
+            with_color([r, r, r], Color::G),
+            with_color([r, r, -r], Color::G),
+            with_color([r, -r, -r], Color::G),
+            with_color([r, -r, -r], Color::G),
+            with_color([r, -r, r], Color::G),
+            with_color([r, r, r], Color::G),
+            // -xz
+            with_color([-r, r, r], Color::G),
+            with_color([-r, r, -r], Color::G),
+            with_color([-r, -r, -r], Color::G),
+            with_color([-r, -r, -r], Color::G),
+            with_color([-r, -r, r], Color::G),
+            with_color([-r, r, r], Color::G),
+        ];
         let vertex: [[f32; 3]; 8] = [
             [r, r, r],    // 0
             [r, -r, r],   // 1
@@ -74,7 +133,7 @@ impl State {
             0, 4, 5, 5, 1, 0, // yz
             3, 7, 6, 6, 2, 3, // -yz
         ]);
-        let bytes = bytemuck::cast_slice::<[f32; 3], u8>(&vertex);
+        let bytes = bytemuck::cast_slice::<[f32; 6], u8>(&face_vertices);
 
         let buffer = device.create_buffer_init(&BufferInitDescriptor {
             label: Some("vertices"),
@@ -129,13 +188,20 @@ impl State {
                 module: &shader,
                 entry_point: Some("vs_main"),
                 buffers: &[Some(VertexBufferLayout {
-                    array_stride: 12,
+                    array_stride: 24,
                     step_mode: wgpu::VertexStepMode::Vertex,
-                    attributes: &[VertexAttribute {
-                        format: wgpu::VertexFormat::Float32x3,
-                        offset: 0,
-                        shader_location: 0,
-                    }],
+                    attributes: &[
+                        VertexAttribute {
+                            format: wgpu::VertexFormat::Float32x3,
+                            offset: 0,
+                            shader_location: 0,
+                        },
+                        VertexAttribute {
+                            format: wgpu::VertexFormat::Float32x3,
+                            offset: 12,
+                            shader_location: 1,
+                        },
+                    ],
                 })],
                 compilation_options: Default::default(),
             },
@@ -208,8 +274,8 @@ impl State {
             pass.set_vertex_buffer(0, self.buffer.slice(..));
             pass.set_index_buffer(self.index_buffer.slice(..), wgpu::IndexFormat::Uint16);
             pass.set_bind_group(0, &self.uniform_bind_group, &[]);
-            // pass.draw(0..6, 0..1);
-            pass.draw_indexed(0..36, 0, 0..1);
+            pass.draw(0..36, 0..1);
+            // pass.draw_indexed(0..36, 0, 0..1);
         }
 
         self.queue.submit([encoder.finish()]);
