@@ -1,0 +1,6 @@
+packages: .
+
+if os(osx)
+  package freetype2
+    -- The bundled zlib expects the macOS SDK to provide Byte.
+    ghc-options: -optc-include -optcMacTypes.h
