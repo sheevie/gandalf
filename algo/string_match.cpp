@@ -69,6 +69,7 @@ int main()
     result &= test_naive_match("pabc", "abc", {});
     result &= test_naive_match("abc", "abcabc", {0, 3});
     result &= test_naive_match("aba", "ababa", {0, 2});
+    result &= test_naive_match("aaaaa", "aaaaaaaabaa", {0, 1, 2, 3});
 
     return result ? 0 : 1;
 }
