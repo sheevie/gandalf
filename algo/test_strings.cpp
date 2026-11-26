@@ -1,30 +1,8 @@
-#include <vector>
 #include <string>
+#include <vector>
 #include <iostream>
-
-std::vector<std::size_t> naive_match(const std::string &pattern, const std::string &text)
-{
-    std::vector<std::size_t> result;
-
-    for (std::size_t i = 0; i < text.size(); i++)
-    {
-        bool match = true;
-        for (std::size_t j = 0; j < pattern.size(); j++)
-        {
-            if (i + j >= text.size() || pattern[j] != text[i + j])
-            {
-                match = false;
-                break;
-            }
-        }
-        if (match)
-        {
-            result.push_back(i);
-        }
-    }
-
-    return result;
-}
+#include "kmp.h"
+#include "naive_match.h"
 
 std::string match_str(const std::vector<std::size_t> &match)
 {
@@ -36,11 +14,14 @@ std::string match_str(const std::vector<std::size_t> &match)
     return "[" + result + "]";
 }
 
-bool test_naive_match(std::string pattern, std::string text, std::vector<std::size_t> expected)
+bool test_naive_match(
+    std::string pattern,
+    std::string text,
+    std::vector<std::size_t> expected)
 {
     bool result = true;
 
-    std::vector<std::size_t> matches = naive_match(pattern, text);
+    std::vector<std::size_t> matches = kmp(pattern, text);
 
     if (expected.size() != matches.size())
     {
@@ -62,7 +43,18 @@ bool test_naive_match(std::string pattern, std::string text, std::vector<std::si
     return result;
 }
 
-int main()
+bool report(
+    const std::string &pattern,
+    const std::string &text,
+    const std::vector<std::size_t> &expected,
+    const std::vector<std::size_t> &actual)
+{
+    bool result = expected == actual;
+    std::cout << pattern + ", " + text + ": " + match_str(actual) + (result ? "" : " (expected) " + match_str(expected)) << '\n';
+    return result;
+}
+
+bool test_naive()
 {
     bool result = test_naive_match("abc", "abc", {0});
     result &= test_naive_match("abc", "pabc", {1});
@@ -70,6 +62,22 @@ int main()
     result &= test_naive_match("abc", "abcabc", {0, 3});
     result &= test_naive_match("aba", "ababa", {0, 2});
     result &= test_naive_match("aaaaa", "aaaaaaaabaa", {0, 1, 2, 3});
+    return result;
+}
 
+bool test_kmp_vs_naive(const std::string &pattern, const std::string &text)
+{
+    return report(
+        pattern, text, naive_match(pattern, text), kmp(pattern, text));
+}
+
+bool test_kmp()
+{
+    return test_kmp_vs_naive("asdasd", "asdasasdasdddd");
+}
+
+int main()
+{
+    bool result = test_naive() && test_kmp();
     return result ? 0 : 1;
 }
