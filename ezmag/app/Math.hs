@@ -5,6 +5,28 @@ data Vec3 = Vec3
     y :: Double,
     z :: Double
   }
+  deriving (Show)
+
+zipVec3 :: (Double -> Double -> Double) -> Vec3 -> Vec3 -> Vec3
+zipVec3 f a b = Vec3 (f (x a) (x b)) (f (y a) (y b)) (f (z a) (z b))
 
 add :: Vec3 -> Vec3 -> Vec3
-add (Vec3 x y z) (Vec3 a b c) = Vec3 (x + a) (y + b) (z + c)
+add = zipVec3 (+)
+
+mul :: Vec3 -> Vec3 -> Vec3
+mul = zipVec3 (*)
+
+scale :: Double -> Vec3 -> Vec3
+scale s v = Vec3 (s * x v) (s * y v) (s * z v)
+
+sumVec3 :: Vec3 -> Double
+sumVec3 v = x v + y v + z v
+
+dot :: Vec3 -> Vec3 -> Double
+dot a b = sumVec3 (mul a b)
+
+len :: Vec3 -> Double
+len v = sqrt (sumVec3 (mul v v))
+
+cross :: Vec3 -> Vec3 -> Vec3
+cross a b = Vec3 (y a * z b - z a * y b) (x b * z a - x a * z b) (x a * y b - y a * x b)
