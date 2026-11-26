@@ -1,4 +1,4 @@
-# Revision history for hask
+# Revision history for ezmag
 
 ## 0.1.0.0 -- YYYY-mm-dd
 

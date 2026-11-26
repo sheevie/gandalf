@@ -1,0 +1,12 @@
+cradle:
+  multi:
+    - path: ./app
+      config:
+        cradle:
+          cabal:
+            component: "exe:ezmag"
+    - path: ./coulomb.hs
+      config:
+        cradle:
+          direct:
+            arguments: []
