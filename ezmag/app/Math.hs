@@ -1,5 +1,29 @@
 module Math where
 
+newtype Vec = Vec {unVec :: [Double]}
+  deriving (Show, Eq)
+
+sumVec :: Vec -> Double
+sumVec = sum . unVec
+
+zipVec :: (Double -> Double -> Double) -> Vec -> Vec -> Vec
+zipVec f (Vec a) (Vec b) = Vec (zipWith f a b)
+
+addVec :: Vec -> Vec -> Vec
+addVec = zipVec (+)
+
+mulVec :: Vec -> Vec -> Vec
+mulVec = zipVec (*)
+
+dotVec :: Vec -> Vec -> Double
+dotVec a b = sumVec (mulVec a b)
+
+scaleVec :: Double -> Vec -> Vec
+scaleVec s = Vec . map (* s) . unVec
+
+magVec :: Vec -> Double
+magVec v = sqrt (dotVec v v)
+
 data Vec3 = Vec3
   { x :: Double,
     y :: Double,
