@@ -56,7 +56,7 @@ executable ezmag
 
     -- .hs or .lhs file containing the Main module.
     main-is:          Main.hs
-    other-modules: Math
+    other-modules: Math, Charge, Vec3
 
     -- Modules included in this executable, other than Main.
     -- other-modules:

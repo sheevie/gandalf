@@ -24,6 +24,9 @@ scaleVec s = Vec . map (* s) . unVec
 magVec :: Vec -> Double
 magVec v = sqrt (dotVec v v)
 
+dirVec :: Vec -> Vec
+dirVec  v = scaleVec (magVec v) v
+
 data Vec3 = Vec3
   { x :: Double,
     y :: Double,
@@ -31,11 +34,20 @@ data Vec3 = Vec3
   }
   deriving (Show)
 
+vec3AsVec :: Vec3 -> Vec
+vec3AsVec v = Vec ([x v, y v, z v])
+
 zipVec3 :: (Double -> Double -> Double) -> Vec3 -> Vec3 -> Vec3
 zipVec3 f a b = Vec3 (f (x a) (x b)) (f (y a) (y b)) (f (z a) (z b))
 
 add :: Vec3 -> Vec3 -> Vec3
 add = zipVec3 (+)
+
+sub :: Vec3 -> Vec3 -> Vec3
+sub = zipVec3 (-)
+
+divide :: Vec3 -> Vec3 -> Vec3
+divide = zipVec3 (/)
 
 mul :: Vec3 -> Vec3 -> Vec3
 mul = zipVec3 (*)
