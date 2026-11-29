@@ -12,11 +12,8 @@ rectangle f l r steps =
 
 trapezoid :: (Double -> Double) -> Double -> Double -> Int -> Double
 trapezoid f l r steps =
-  sum
-    [ ((f a) + (f b)) / 2 * dx
-    | x <- [0 .. steps - 1],
-      let a = (l + fromIntegral x * dx)
-          b = (l + (fromIntegral x + 1) * dx)
-    ]
+  dx * ((f l + f r) / 2 + inner)
   where
-    dx = (r - l) / fromIntegral steps
+    st = fromIntegral steps
+    dx = (r - l) / st
+    inner = sum [f (i * dx) | i <- [0 .. st - 1]]
