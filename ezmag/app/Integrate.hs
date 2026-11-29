@@ -10,15 +10,6 @@ rectangle f l r steps =
   where
     dx = (r - l) / fromIntegral steps
 
-cylinder :: (RealFloat a) => a -> a -> a
-cylinder r h =
-  let sideArea = 2 * pi * r * h
-      topArea = pi * r ^ 2
-   in sideArea + 2 * topArea
-
-oneTrapezoid :: Double -> Double -> Double -> Double
-oneTrapezoid l r w = ((l + r) / 2) * w
-
 trapezoid :: (Double -> Double) -> Double -> Double -> Int -> Double
 trapezoid f l r steps =
   sum
