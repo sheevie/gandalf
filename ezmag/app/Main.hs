@@ -1,6 +1,7 @@
 module Main (main) where
 
 import Charge
+import Integrate
 import Vec3 (Vec3 (..))
 import qualified Vec3 as V3
 
@@ -25,5 +26,8 @@ force =
 
 aForce = (2 * Main.q * Main.z) / ((Main.z ** 2 + (d / 2) ** 2) ** (3 / 2))
 
+fn :: Double -> Double
+fn xx = sin xx
+
 main :: IO ()
-main = putStrLn ("distance: " ++ show d ++ ", height: " ++ show force ++ " analytical " ++ show ((Vec3.z force) / aForce))
+main = putStrLn ((show (trapezoid fn 0 pi 1000)) ++ " " ++ (show (-1 * ((cos pi) - (cos 0)))))
