@@ -5,13 +5,13 @@ import Integrate
 import Vec3 (Vec3 (Vec3), scale)
 
 chargeDensity :: Double
-chargeDensity = 1.0
+chargeDensity = 3.2
 
 z :: Double
-z = 1.0
+z = 2.0
 
 l :: Double
-l = 1.0
+l = 4.4
 
 steps :: Int
 steps = 100
@@ -39,7 +39,17 @@ v =
         0
     )
 
+analytical :: Vec3
+analytical =
+  scale
+    chargeDensity
+    ( Vec3
+        (1 / sqrt (z ** 2 + l ** 2) - (1 / z))
+        (l / (z * sqrt (z ** 2 + l ** 2)))
+        0
+    )
+
 --
 
 main :: IO ()
-main = putStrLn ("hi " ++ show v ++ show chargeVec)
+main = putStrLn ("hi " ++ show v ++ show chargeVec ++ show analytical)
