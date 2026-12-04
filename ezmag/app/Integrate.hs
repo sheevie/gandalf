@@ -16,4 +16,19 @@ trapezoid f l r steps =
   where
     st = fromIntegral steps
     dx = (r - l) / st
-    inner = sum [f (i * dx) | i <- [0 .. st - 1]]
+    inner = sum [f (l + i * dx) | i <- [1 .. st - 1]]
+
+type Quadrature = [(Double, Double)]
+
+trapezoidSamples :: Double -> Double -> Int -> Quadrature
+trapezoidSamples l r steps =
+  [ ( l + fromIntegral i * dx,
+      (if i == 0 || i == steps then 0.5 else 1) * dx
+    )
+  | i <- [0 .. steps]
+  ]
+  where
+    dx = (r - l) / fromIntegral steps
+
+integrate :: (Double -> Double) -> Quadrature -> Double
+integrate f samples = sum [f x * w | (x, w) <- samples]

@@ -1,5 +1,7 @@
-main :: IO ()
+-- main :: IO ()
+module Coulomb where
 
+import Vec3
 
 data Charge = Charge
   { position :: Vec3,
@@ -7,7 +9,6 @@ data Charge = Charge
   }
 
 coulomb q1 q2 r = coulombConstant * q1 * q2 / r ** 2
-
 
 force :: Charge -> Charge -> Vec3
 force (Charge (Vec3 ax ay az) ma) (Charge (Vec3 bx by bz) mb) =
@@ -21,4 +22,4 @@ fieldForce testCharge charges = foldl1 add [force testCharge c | c <- charges]
 
 coulombConstant = 8.99e9
 
-main = putStrLn $ (show $ coulomb 1 3 4) ++ " charge"
+-- main = putStrLn $ (show $ coulomb 1 3 4) ++ " charge"

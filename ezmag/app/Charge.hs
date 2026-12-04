@@ -19,3 +19,21 @@ coulombForce a b =
   where
     dist = V3.sub (pos a) (pos b)
     r = V3.magnitude dist
+
+coulombKernel :: Vec3 -> Vec3 -> Vec3
+coulombKernel a b = V3.scale (1 / V3.magnitude d) d where d = V3.sub a b
+
+newtype Field = Field
+  { at :: (Vec3 -> Vec3)
+  }
+
+-- FIXME extract coulomb?
+fieldFromCharges :: [Charge] -> Field
+fieldFromCharges charges =
+  Field
+    ( \v ->
+        foldl'
+          V3.add
+          (Vec3 0 0 0)
+          [coulombForce (Charge v 1) c | c <- charges]
+    )

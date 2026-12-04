@@ -72,3 +72,11 @@ executable ezmag
 
     -- Base language which the package is written in.
     default-language: Haskell2010
+
+common prob
+    hs-source-dirs:   app
+    build-depends:    base ^>=4.20.2.0
+
+executable p01
+    import: prob
+    main-is: P01.hs
