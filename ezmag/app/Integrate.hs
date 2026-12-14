@@ -20,6 +20,16 @@ trapezoid f l r steps =
 
 type Quadrature = [(Double, Double)]
 
+midpointSamples :: Double -> Double -> Int -> Quadrature
+midpointSamples l r steps =
+  [ ( l + fromIntegral i * dx,
+      dx
+    )
+  | i <- [0 .. steps - 1]
+  ]
+  where
+    dx = (r - l) / fromIntegral steps
+
 trapezoidSamples :: Double -> Double -> Int -> Quadrature
 trapezoidSamples l r steps =
   [ ( l + fromIntegral i * dx,

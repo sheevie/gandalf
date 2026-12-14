@@ -24,11 +24,6 @@ coulombKernel a b = V3.scale (1 / (V3.magnitude d) ** 3) d where d = V3.sub a b
 coulombForce :: Charge -> Charge -> Vec3
 coulombForce a b = V3.scale (q a * q b) (coulombKernel (pos a) (pos b))
 
--- V3.scale (q a * q b / (r * r * r)) dist
--- where
---   dist = V3.sub (pos a) (pos b)
---   r = V3.magnitude dist
-
 fieldFromCharges :: [Charge] -> Field
 fieldFromCharges charges =
   Field
