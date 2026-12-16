@@ -36,11 +36,11 @@ sum v = x v + y v + z v
 dot :: Vec3 -> Vec3 -> Double
 dot a b = sum (mul a b)
 
-magnitudeSq :: Vec3 -> Double
-magnitudeSq v = dot v v
+magSq :: Vec3 -> Double
+magSq v = dot v v
 
-magnitude :: Vec3 -> Double
-magnitude = sqrt . magnitudeSq
+mag :: Vec3 -> Double
+mag = sqrt . magSq
 
 normalize :: Vec3 -> Vec3
-normalize v = scale (1 / magnitude v) v
+normalize v = scale (1 / mag v) v

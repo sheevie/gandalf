@@ -20,21 +20,18 @@ dy d f (Vec3 x y z) = d (\v -> (f (Vec3 x v z))) y
 dz :: Derivative -> ScalarField -> ScalarField
 dz d f (Vec3 x y z) = d (\v -> (f (Vec3 x y v))) z
 
-central :: Double -> Derivative
-central h f x = (f (x + h) - f (x - h)) / (2 * h)
+gradWith :: Derivative -> ScalarField -> VectorField
+gradWith d f p = Vec3 (dx d f p) (dy d f p) (dz d f p)
 
-grad :: Derivative -> ScalarField -> VectorField
-grad d f p = Vec3 (dx d f p) (dy d f p) (dz d f p)
-
-div :: Derivative -> VectorField -> ScalarField
-div d f p = dx d fx p + dy d fy p + dz d fz p
+divWith :: Derivative -> VectorField -> ScalarField
+divWith d f p = dx d fx p + dy d fy p + dz d fz p
   where
     fx = V3.x . f
     fy = V3.y . f
     fz = V3.z . f
 
-curl :: Derivative -> VectorField -> VectorField
-curl d f p =
+curlWith :: Derivative -> VectorField -> VectorField
+curlWith d f p =
   Vec3
     (dy d fz p - dz d fy p)
     (dz d fx p - dx d fz p)
@@ -43,3 +40,18 @@ curl d f p =
     fx = V3.x . f
     fy = V3.y . f
     fz = V3.z . f
+
+central :: Double -> Derivative
+central h f x = (f (x + h) - f (x - h)) / (2 * h)
+
+defaultDerivative :: Derivative
+defaultDerivative = central 1e-6
+
+curl :: VectorField -> VectorField
+curl = curlWith defaultDerivative
+
+div :: VectorField -> ScalarField
+div = divWith defaultDerivative
+
+grad :: ScalarField -> VectorField
+grad = gradWith defaultDerivative
