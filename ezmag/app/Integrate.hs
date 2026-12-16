@@ -1,16 +1,10 @@
 module Integrate where
 
-import Math (R1)
-import Vec3 (Vec3 (Vec3))
-
 type Bounds = (Double, Double)
 
---- FIXME merge these with paramaterized types
-type Quadrature = [(Double, Double)]
+type Quadrature a = [(a, Double)]
 
-type VectorQuad = [(Vec3, Double)]
-
-midpointQuadrature :: Int -> Bounds -> Quadrature
+midpointQuadrature :: Int -> Bounds -> Quadrature Double
 midpointQuadrature steps (l, r) =
   [ ( l + (fromIntegral i + 0.5) * dx,
       dx
@@ -20,7 +14,7 @@ midpointQuadrature steps (l, r) =
   where
     dx = (r - l) / fromIntegral steps
 
-trapezoidQuadrature :: Int -> Bounds -> Quadrature
+trapezoidQuadrature :: Int -> Bounds -> Quadrature Double
 trapezoidQuadrature steps (l, r) =
   [ ( l + fromIntegral i * dx,
       (if i == 0 || i == steps then 0.5 else 1) * dx
@@ -30,8 +24,8 @@ trapezoidQuadrature steps (l, r) =
   where
     dx = (r - l) / fromIntegral steps
 
-multiQuad :: Quadrature -> Quadrature -> VectorQuad
-multiQuad qa qb = [(Vec3 a b 0, wa * wb) | (a, wa) <- qa, (b, wb) <- qb]
+productQuadrature :: Quadrature a -> Quadrature b -> Quadrature (a, b)
+productQuadrature qa qb = [((a, b), wa * wb) | (a, wa) <- qa, (b, wb) <- qb]
 
-integrate :: Quadrature -> R1 -> Double
+integrate :: Quadrature a -> (a -> Double) -> Double
 integrate q f = sum [f x * w | (x, w) <- q]

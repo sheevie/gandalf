@@ -16,13 +16,11 @@ l = 4.4
 steps :: Int
 steps = 100
 
-quadrature :: Quadrature
+quadrature :: Quadrature Double
 quadrature = trapezoidQuadrature steps (0.0, l)
 
 integrate' :: (Double -> Double) -> Double
 integrate' f = integrate quadrature f
-
--- should be able to do chargeDensity -> electricField
 
 chargeVec :: Vec3
 chargeVec =

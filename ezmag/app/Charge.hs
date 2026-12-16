@@ -40,5 +40,6 @@ fieldFromCharges charges v =
     (Vec3 0 0 0)
     [V3.scale (q c) (coulombKernel v (pos c)) | c <- charges]
 
-fieldFromDensity :: Quadrature -> ScalarField -> VectorField
-fieldFromDensity a b c = Vec3 0 0 0
+-- fieldFromDensity :: Quadrature -> ScalarField -> VectorField
+-- fieldFromDensity q b c = [
+-- ]
