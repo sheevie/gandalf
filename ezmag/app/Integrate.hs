@@ -30,24 +30,6 @@ trapezoidQuadrature steps (l, r) =
   where
     dx = (r - l) / fromIntegral steps
 
-planeQuad :: Int -> Bounds -> Bounds -> VectorQuad
-planeQuad steps (lx, rx) (ly, ry) =
-  concat
-    [ [ ( ( Vec3
-              (lx + (fromIntegral i + 0.5) * dx)
-              (ly + (fromIntegral j + 0.5) * dy)
-              0
-          ),
-          dx * dy
-        )
-      | j <- [0 .. steps - 1]
-      ]
-    | i <- [0 .. steps - 1]
-    ]
-  where
-    dx = (lx - rx) / fromIntegral steps
-    dy = (ly - ry) / fromIntegral steps
-
 multiQuad :: Quadrature -> Quadrature -> VectorQuad
 multiQuad qa qb = [(Vec3 a b 0, wa * wb) | (a, wa) <- qa, (b, wb) <- qb]
 
