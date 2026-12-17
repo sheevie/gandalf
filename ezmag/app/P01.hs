@@ -1,8 +1,10 @@
 module Main (main) where
 
-import Charge (Charge (Charge), coulombConstant, fieldFromCharges)
+import Charge (Charge (Charge), coulombConstant, coulombKernel, fieldFromCharges)
 import Integrate
+import Math (Cartesian (Cartesian), Cylindrical (Cylindrical), cylToCart)
 import Vec3 (Vec3 (Vec3), scale)
+import qualified Vec3 as V3
 
 chargeDensity :: Double
 chargeDensity = 3.2
@@ -16,8 +18,8 @@ l = 4.4
 steps :: Int
 steps = 100
 
-quadrature :: Quadrature Double
-quadrature = trapezoidQuadrature steps (0.0, l)
+quadrature :: Quad Double
+quadrature = trapezoidQuad steps (0.0, l)
 
 integrate' :: (Double -> Double) -> Double
 integrate' f = integrate quadrature f
@@ -50,5 +52,63 @@ analytical =
         0
     )
 
+r :: Double
+r = 1.0
+
+cartAsVec :: Cartesian -> Vec3
+cartAsVec (Cartesian x y zz) = Vec3 x y zz
+
+cylAsVec :: Cylindrical -> Vec3
+cylAsVec p = cartAsVec (cylToCart p)
+
+ringQuad :: Double -> Quad Cylindrical
+ringQuad r =
+  mapWeights (const r) $
+    mapPoints (\a -> (Cylindrical r a 0)) $
+      trapezoidQuad 100 (0, 2 * pi)
+
+thickRingQuad :: Double -> Double -> Quad Cylindrical
+thickRingQuad a b =
+  concat
+    [ [ (Cylindrical r' theta 0, w' * w * r')
+      | (theta, w') <- trapezoidQuad 100 (0, 2 * pi)
+      ]
+    | (r', w) <- trapezoidQuad 100 (a, b)
+    ]
+
+thickRingQuad2 :: Double -> Double -> Quad Cylindrical
+thickRingQuad2 a b =
+  mapPoints
+    (\(r', theta) -> (Cylindrical r' theta 0))
+    $ mapWeights fst
+    $ productQuad
+      (trapezoidQuad 100 (a, b))
+      (trapezoidQuad 100 (0, 2 * pi))
+
+test = integrate (thickRingQuad2 1 2) (\_ -> 1)
+
+res =
+  foldl'
+    V3.add
+    (Vec3 0 0 0)
+    [ V3.scale
+        (w * chargeDensity)
+        ( coulombKernel
+            (Vec3 0 0 z)
+            (cylAsVec p)
+        )
+    | (p, w) <- ringQuad r
+    ]
+
+r2 =
+  fieldFromCharges
+    [ (Charge (cylAsVec p) (w * chargeDensity))
+    | (p, w) <- ringQuad r
+    ]
+
+resR2 = r2 (Vec3 0 0 z)
+
 main :: IO ()
-main = putStrLn ("hi " ++ show v ++ show chargeVec ++ show analytical)
+main =
+  putStrLn
+    ("hi " ++ show v ++ show chargeVec ++ show analytical ++ " test:" ++ show test ++ " ans:" ++ show (pi * ((2 ** 2) - 1)))

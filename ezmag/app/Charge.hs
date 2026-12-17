@@ -1,6 +1,5 @@
 module Charge where
 
-import Integrate (Quadrature)
 import Math (ScalarField, VectorField)
 import Vec3 (Vec3 (..))
 import qualified Vec3 as V3

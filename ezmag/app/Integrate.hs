@@ -1,11 +1,13 @@
 module Integrate where
 
+import Vec3 (Vec3)
+
 type Bounds = (Double, Double)
 
-type Quadrature a = [(a, Double)]
+type Quad a = [(a, Double)]
 
-midpointQuadrature :: Int -> Bounds -> Quadrature Double
-midpointQuadrature steps (l, r) =
+midpointQuad :: Int -> Bounds -> Quad Double
+midpointQuad steps (l, r) =
   [ ( l + (fromIntegral i + 0.5) * dx,
       dx
     )
@@ -14,8 +16,8 @@ midpointQuadrature steps (l, r) =
   where
     dx = (r - l) / fromIntegral steps
 
-trapezoidQuadrature :: Int -> Bounds -> Quadrature Double
-trapezoidQuadrature steps (l, r) =
+trapezoidQuad :: Int -> Bounds -> Quad Double
+trapezoidQuad steps (l, r) =
   [ ( l + fromIntegral i * dx,
       (if i == 0 || i == steps then 0.5 else 1) * dx
     )
@@ -24,8 +26,17 @@ trapezoidQuadrature steps (l, r) =
   where
     dx = (r - l) / fromIntegral steps
 
-productQuadrature :: Quadrature a -> Quadrature b -> Quadrature (a, b)
-productQuadrature qa qb = [((a, b), wa * wb) | (a, wa) <- qa, (b, wb) <- qb]
+cylindricalJacobian :: (Double, Double, Double) -> Double
+cylindricalJacobian (r, _, _) = r
 
-integrate :: Quadrature a -> (a -> Double) -> Double
+productQuad :: Quad a -> Quad b -> Quad (a, b)
+productQuad qa qb = [((a, b), wa * wb) | (a, wa) <- qa, (b, wb) <- qb]
+
+mapPoints :: (a -> b) -> Quad a -> Quad b
+mapPoints f q = [(f x, w) | (x, w) <- q]
+
+mapWeights :: (a -> Double) -> Quad a -> Quad a
+mapWeights f q = [(x, f x * w) | (x, w) <- q]
+
+integrate :: Quad a -> (a -> Double) -> Double
 integrate q f = sum [f x * w | (x, w) <- q]
