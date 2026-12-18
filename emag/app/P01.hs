@@ -1,6 +1,12 @@
 module Main (main) where
 
-import Charge (Charge (Charge), coulombConstant, coulombKernel, fieldFromCharges)
+import Charge
+  ( Charge (Charge),
+    coulombConstant,
+    coulombKernel,
+    fieldFromCharges,
+    fieldFromDensity,
+  )
 import Integrate
 import Math (Cartesian (Cartesian), Cylindrical (Cylindrical), cylToCart)
 import Vec3 (Vec3 (Vec3), scale)
@@ -61,10 +67,10 @@ cartAsVec (Cartesian x y zz) = Vec3 x y zz
 cylAsVec :: Cylindrical -> Vec3
 cylAsVec p = cartAsVec (cylToCart p)
 
-ringQuad :: Double -> Quad Cylindrical
+ringQuad :: Double -> Quad Vec3
 ringQuad r =
   mapWeights (const r) $
-    mapPoints (\a -> (Cylindrical r a 0)) $
+    mapPoints (\a -> cylAsVec (Cylindrical r a 0)) $
       trapezoidQuad 100 (0, 2 * pi)
 
 thickRingQuad :: Double -> Double -> Quad Cylindrical
@@ -95,16 +101,17 @@ res =
         (w * chargeDensity)
         ( coulombKernel
             (Vec3 0 0 z)
-            (cylAsVec p)
+            p
         )
     | (p, w) <- ringQuad r
     ]
 
-r2 =
-  fieldFromCharges
-    [ (Charge (cylAsVec p) (w * chargeDensity))
-    | (p, w) <- ringQuad r
-    ]
+r2 = fieldFromDensity (ringQuad r) (const chargeDensity)
+
+-- fieldFromCharges
+--   [ (Charge (cylAsVec p) (w * chargeDensity))
+--   | (p, w) <- ringQuad r
+--   ]
 
 resR2 = r2 (Vec3 0 0 z)
 

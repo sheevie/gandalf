@@ -26,9 +26,6 @@ trapezoidQuad steps (l, r) =
   where
     dx = (r - l) / fromIntegral steps
 
-cylindricalJacobian :: (Double, Double, Double) -> Double
-cylindricalJacobian (r, _, _) = r
-
 productQuad :: Quad a -> Quad b -> Quad (a, b)
 productQuad qa qb = [((a, b), wa * wb) | (a, wa) <- qa, (b, wb) <- qb]
 

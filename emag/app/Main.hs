@@ -30,4 +30,4 @@ fn :: Double -> Double
 fn xx = sin xx
 
 main :: IO ()
-main = putStrLn ((show (trapezoid fn 0 pi 1000)) ++ " " ++ (show (-1 * ((cos pi) - (cos 0)))))
+main = putStrLn (" " ++ (show (-1 * ((cos pi) - (cos 0)))))
