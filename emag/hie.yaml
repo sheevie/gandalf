@@ -1,12 +1,22 @@
 cradle:
   multi:
-    - path: ./app
+    - path: ./app/Main.hs
       config:
         cradle:
           cabal:
-            component: "exe:ezmag"
-    - path: ./coulomb.hs
+            component: "exe:emag"
+    - path: ./app/P01.hs
       config:
         cradle:
-          direct:
-            arguments: []
+          cabal:
+            component: "exe:p01"
+    - path: ./src
+      config:
+        cradle:
+          cabal:
+            component: "lib:emag"
+    - path: ./test
+      config:
+        cradle:
+          cabal:
+            component: "test:emag-test"

@@ -1,7 +1,5 @@
 module Integrate where
 
-import Vec3 (Vec3)
-
 type Bounds = (Double, Double)
 
 type Quad a = [(a, Double)]
@@ -27,7 +25,8 @@ trapezoidQuad steps (l, r) =
     dx = (r - l) / fromIntegral steps
 
 productQuad :: Quad a -> Quad b -> Quad (a, b)
-productQuad qa qb = [((a, b), wa * wb) | (a, wa) <- qa, (b, wb) <- qb]
+productQuad qa qb =
+  [ ((a, b), wa * wb) | (a, wa) <- qa, (b, wb) <- qb]
 
 mapPoints :: (a -> b) -> Quad a -> Quad b
 mapPoints f q = [(f x, w) | (x, w) <- q]

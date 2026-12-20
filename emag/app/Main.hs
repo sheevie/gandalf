@@ -18,11 +18,11 @@ q = 1.0
 charge :: Charge
 charge = Charge (Vec3 0 0 Main.z) 1.0
 
-force :: Vec3
-force =
-  V3.add
-    (coulombForce charge (Charge (Vec3 (d / 2) 0 0) Main.q))
-    (coulombForce charge (Charge (Vec3 (-d / 2) 0 0) Main.q))
+-- force :: Vec3
+-- force =
+--   V3.add
+--     (coulombForce charge (Charge (Vec3 (d / 2) 0 0) Main.q))
+--     (coulombForce charge (Charge (Vec3 (-d / 2) 0 0) Main.q))
 
 aForce = (2 * Main.q * Main.z) / ((Main.z ** 2 + (d / 2) ** 2) ** (3 / 2))
 

@@ -8,9 +8,10 @@ import Charge
     fieldFromDensity,
   )
 import Integrate
-import Math (Cartesian (Cartesian), Cylindrical (Cylindrical), cylToCart)
+import Math (Cartesian (Cartesian), Cylindrical (Cylindrical), cylToCart, sphAsVec)
 import Vec3 (Vec3 (Vec3), scale)
 import qualified Vec3 as V3
+import Quads (surfaceSphere)
 
 chargeDensity :: Double
 chargeDensity = 3.2
@@ -115,7 +116,11 @@ r2 = fieldFromDensity (ringQuad r) (const chargeDensity)
 
 resR2 = r2 (Vec3 0 0 z)
 
+chargedSurface r sigma = fieldFromDensity
+  ([(sphAsVec p, w) | (p, w) <- surfaceSphere (trapezoidQuad 100) r]) (const sigma)
+
 main :: IO ()
 main =
-  putStrLn
-    ("hi " ++ show v ++ show chargeVec ++ show analytical ++ " test:" ++ show test ++ " ans:" ++ show (pi * ((2 ** 2) - 1)))
+  putStrLn (show ((chargedSurface 2 10) (Vec3 0 0 1)))
+  -- putStrLn (show (integrate (surfaceSphere (trapezoidQuad 100) 2.0) (const 1)))
+    -- ("hi " ++ show v ++ show chargeVec ++ show analytical ++ " test:" ++ show test ++ " ans:" ++ show (pi * ((2 ** 2) - 1)))
