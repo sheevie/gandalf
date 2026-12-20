@@ -5,7 +5,7 @@ import Charge
     coulombConstant,
     coulombKernel,
     fieldFromCharges,
-    fieldFromDensity,
+    fieldFromDensity, potentialFromDensity,
   )
 import Integrate
 import Math (Cartesian (Cartesian), Cylindrical (Cylindrical), cylToCart, sphAsVec)
@@ -119,8 +119,11 @@ resR2 = r2 (Vec3 0 0 z)
 chargedSurface r sigma = fieldFromDensity
   ([(sphAsVec p, w) | (p, w) <- surfaceSphere (trapezoidQuad 100) r]) (const sigma)
 
+chargedSurfacePotential r sigma = potentialFromDensity
+  ([(sphAsVec p, w) | (p, w) <- surfaceSphere (trapezoidQuad 500) r]) (const sigma)
+
 main :: IO ()
 main =
-  putStrLn (show ((chargedSurface 2 10) (Vec3 0 0 1)))
+  putStrLn (show ((chargedSurfacePotential 2 10) (Vec3 0 0 1)) ++ "  " ++  (show (4 * pi * 2 ** 2 * 10 / 2)))
   -- putStrLn (show (integrate (surfaceSphere (trapezoidQuad 100) 2.0) (const 1)))
     -- ("hi " ++ show v ++ show chargeVec ++ show analytical ++ " test:" ++ show test ++ " ans:" ++ show (pi * ((2 ** 2) - 1)))
