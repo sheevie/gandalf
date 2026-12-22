@@ -5,13 +5,16 @@ import Charge
     coulombConstant,
     coulombKernel,
     fieldFromCharges,
-    fieldFromDensity, potentialFromDensity,
+    fieldFromDensity,
+    potentialFromDensity,
   )
 import Integrate
 import Math (Cartesian (Cartesian), Cylindrical (Cylindrical), cylToCart, sphAsVec)
+import Quads (surfaceSphere)
 import Vec3 (Vec3 (Vec3), scale)
 import qualified Vec3 as V3
-import Quads (surfaceSphere)
+import Circuits (reduceRows, reducedRow)
+import GHC.Arr (listArray, elems)
 
 chargeDensity :: Double
 chargeDensity = 3.2
@@ -109,21 +112,26 @@ res =
 
 r2 = fieldFromDensity (ringQuad r) (const chargeDensity)
 
--- fieldFromCharges
---   [ (Charge (cylAsVec p) (w * chargeDensity))
---   | (p, w) <- ringQuad r
---   ]
-
 resR2 = r2 (Vec3 0 0 z)
 
-chargedSurface r sigma = fieldFromDensity
-  ([(sphAsVec p, w) | (p, w) <- surfaceSphere (trapezoidQuad 100) r]) (const sigma)
+chargedSurface r sigma =
+  fieldFromDensity
+    ([(sphAsVec p, w) | (p, w) <- surfaceSphere (trapezoidQuad 100) r])
+    (const sigma)
 
-chargedSurfacePotential r sigma = potentialFromDensity
-  ([(sphAsVec p, w) | (p, w) <- surfaceSphere (trapezoidQuad 500) r]) (const sigma)
+chargedSurfacePotential r sigma =
+  potentialFromDensity
+    ([(sphAsVec p, w) | (p, w) <- surfaceSphere (trapezoidQuad 500) r])
+    (const sigma)
+
+a = [[2, 1, -1, 8], [-3, -1, 2, -11], [-2, 1, 2, -3]]
 
 main :: IO ()
-main =
-  putStrLn (show ((chargedSurfacePotential 2 10) (Vec3 0 0 1)) ++ "  " ++  (show (4 * pi * 2 ** 2 * 10 / 2)))
-  -- putStrLn (show (integrate (surfaceSphere (trapezoidQuad 100) 2.0) (const 1)))
-    -- ("hi " ++ show v ++ show chargeVec ++ show analytical ++ " test:" ++ show test ++ " ans:" ++ show (pi * ((2 ** 2) - 1)))
+main = print (reducedRow a)
+  -- putStrLn
+  --   ( show
+  --       -- ((chargedSurfacePotential 2 10) (Vec3 0 0 1))
+  --       -- ++ "  "
+  --       -- ++ (show (4 * pi * 2 ** 2 * 10 / 2))
+  --       (elems (reduceRows 0 a))
+  --   )

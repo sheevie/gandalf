@@ -57,7 +57,7 @@ common defaults
 library
     import:           defaults, warnings
     hs-source-dirs:   src
-    exposed-modules:  Charge, Differentiate, Integrate, Math, Vec3, Quads
+    exposed-modules:  Charge, Differentiate, Integrate, Math, Vec3, Quads, Circuits
 
 executable emag
     import:           defaults, warnings
