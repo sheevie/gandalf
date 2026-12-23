@@ -13,7 +13,7 @@ import Math (Cartesian (Cartesian), Cylindrical (Cylindrical), cylToCart, sphAsV
 import Quads (surfaceSphere)
 import Vec3 (Vec3 (Vec3), scale)
 import qualified Vec3 as V3
-import Circuits (reduceRows, reducedRow, orderRows, dropAt, rRows, firstCol)
+import Circuits (reduceRows, reducedRow, orderRows, dropAt, rRows, rrRows, firstCol, nextRow)
 import GHC.Arr (listArray, elems)
 
 chargeDensity :: Double
@@ -130,7 +130,9 @@ b = [[0, 1, -1, 8], [0, -10, 2, -11], [0, 1, 2, -3]]
 main :: IO ()
 -- main = print $ firstCol [0, 0, 0,0, 5]
 -- main = do print (orderRows 0 a) 
-main = do print (rRows (orderRows 0 a))  
+-- main = print (rRows (orderRows 0 a))  
+-- main = print (nextRow 0 a)
+main = print (rrRows 0 a)
 -- main = putStrLn
 --     ( show
 --         -- ((chargedSurfacePotential 2 10) (Vec3 0 0 1))

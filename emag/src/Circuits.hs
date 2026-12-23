@@ -10,17 +10,40 @@ module Circuits where
 -- choose suitable row
 -- recurse
 
--- this picks biggest from leftmost first which might not be the best if we use a
--- smaller magnitude value earlier.
-
+-- FIXME pick the next biggest during iteration instead of after because values
+-- change during elimination
 rRows :: [[Double]] -> [[Double]]
 rRows a
   | length a <= 1 = a
   | otherwise =
       [a !! 0]
-        ++ ( rRows 
-               [reduceRow (firstCol $ a !! 0) (a !! 0) r | r  <- (drop 1 a)]
+        ++ ( rRows
+               [reduceRow (firstCol $ a !! 0) (a !! 0) r | r <- (drop 1 a)]
            )
+
+rrRows :: Int -> [[Double]] -> [[Double]]
+rrRows i a
+  | length a <= 1 = a
+  | otherwise =
+      if i >= (length $ a !! 0)
+        then a
+        else
+          if v == 0
+            then rrRows (i + 1) a
+            else
+              [x] ++ (rrRows (i + 1) [reduceRow i x r | r <- xs])
+  where
+    (v, x, xs) = nextRow i a
+
+nextRow :: Int -> [[Double]] -> (Double, [Double], [[Double]])
+nextRow _ [] = (0, [], [])
+nextRow col [x] = (x !! col, x, [])
+nextRow col (x : xs)
+  | curV > v = (curV, x, xs)
+  | otherwise = (v, nx, nxs ++ [x])
+  where
+    curV = abs (x !! col)
+    (v, nx, nxs) = nextRow col xs
 
 firstCol :: [Double] -> Int
 firstCol a
